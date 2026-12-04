@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
           email: email.trim(),
           amount: PLANS[plan],
           currency: "USD",
-          callback_url: env.SITE_URL,
+          callback_url: `${env.SITE_URL}/success.html`,
           metadata: {
             customer_name: name.trim(),
             membership_plan: plan,
