@@ -1,4 +1,3 @@
-
 const PLANS = {
   silver: 4800,
   gold: 9900,
