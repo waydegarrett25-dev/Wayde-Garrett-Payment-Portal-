@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Confirmation | Wayde Garrett</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#11100e;color:#eee8dc;font-family:Georgia,serif;display:grid;place-items:center;padding:20px}
+main{max-width:480px;width:100%;background:#1c1a16;border:1px solid #59472d;border-radius:10px;padding:35px 24px;text-align:center}
+.tag{color:#c5a36a;font:12px Arial;letter-spacing:3px}
+h1{font-weight:normal;font-size:32px;margin:22px 0}
+p{color:#c5bbaa;line-height:1.7}
+#result{margin:25px 0;font:14px/1.8 Arial}
+.ref{overflow-wrap:anywhere;color:#c5a36a}
+a{display:inline-block;margin-top:20px;padding:13px 22px;background:#c5a36a;color:#17130d;text-decoration:none;border-radius:4px;font: bold 13px Arial}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">WAYDE GARRETT MEMBERSHIP</div>
+<h1>Payment Confirmation</h1>
+<p id="message">Checking your payment with the payment provider. Please wait.</p>
+<div id="result"></div>
+<a href="/">RETURN TO MEMBERSHIP PAGE</a>
+</main>
+<script>
+(async function(){
+const message=document.getElementById("message");
+const result=document.getElementById("result");
+const reference=new URLSearchParams(location.search).get("reference");
+
+if(!reference){
+message.textContent="No payment reference was received.";
+return;
+}
+
+try{
+const response=await fetch(
+"/api/verify?reference="+encodeURIComponent(reference)
+);
+const data=await response.json();
+
+if(!response.ok||!data.verified){
+message.textContent="We could not confirm this payment. Please contact the management team before trying to pay again.";
+return;
+}
+
+message.textContent="Your payment has been verified successfully.";
+result.innerHTML=
+"<p>Membership: <strong>"+data.plan.toUpperCase()+"</strong></p>"+
+"<p>Amount: <strong>"+Number(data.amount).toFixed(2)+" "+data.currency+"</strong></p>"+
+"<p>Payment reference:</p><p class='ref'></p>";
+result.querySelector(".ref").textContent=data.reference;
+
+}catch(error){
+message.textContent="We could not check the payment right now. Please try again later.";
+}
+})();
+</script>
+</body>
+</html>
