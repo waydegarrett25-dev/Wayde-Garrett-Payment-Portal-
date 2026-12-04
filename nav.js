@@ -1,0 +1,1 @@
+const p=location.pathname.split('/').pop()||'index.html';const links=[['Home','index.html'],['About','about.html'],['Ranch Life','ranch-life.html'],['Membership','membership.html'],['Contact','contact.html']];document.getElementById('site-nav').innerHTML=links.map(([n,h])=>`<a href="/${h}" ${p===h?'aria-current="page"':''}>${n}</a>`).join('');

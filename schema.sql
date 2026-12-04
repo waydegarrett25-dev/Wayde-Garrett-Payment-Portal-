@@ -1,0 +1,6 @@
+create extension if not exists pgcrypto;
+create table if not exists public.payment_links(id uuid primary key default gen_random_uuid(),token text not null unique,plan text not null check(plan in('silver','gold','platinum')),amount_cents integer not null check(amount_cents>0),discount_percent integer not null default 0 check(discount_percent in(0,15)),customer_email text,status text not null default 'pending' check(status in('pending','used','revoked')),created_at timestamptz not null default now(),expires_at timestamptz not null,used_at timestamptz);
+create table if not exists public.payments(id uuid primary key default gen_random_uuid(),reference text not null unique,customer_name text not null default '',customer_email text not null,plan text not null check(plan in('silver','gold','platinum')),amount_cents integer not null,currency text not null,status text not null check(status='success'),paid_at timestamptz not null,membership_expires_at timestamptz not null,payment_link_id uuid not null references public.payment_links(id),created_at timestamptz not null default now());
+alter table public.payment_links enable row level security;
+alter table public.payments enable row level security;
+-- No public policies: only the server-side service role should access these tables.
